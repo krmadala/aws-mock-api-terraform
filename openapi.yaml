@@ -1,0 +1,190 @@
+openapi: 3.0.1
+info:
+  title: ${api_name}
+  description: Mock API with static responses via API Gateway
+  version: 1.0.0
+
+x-amazon-apigateway-endpoint-configuration:
+  disableExecuteApiEndpoint: false
+
+# Tells API Gateway to read the key from the x-api-key header
+x-amazon-apigateway-api-key-source: HEADER
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /users:
+    get:
+      summary: List mock users
+      operationId: getUsers
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: List of users
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+            responseTemplates:
+              application/json: |
+                {
+                  "users": [
+                    { "id": 1, "name": "Alice Smith", "email": "alice@example.com", "role": "admin" },
+                    { "id": 2, "name": "Bob Jones", "email": "bob@example.com", "role": "user" },
+                    { "id": 3, "name": "Carol White", "email": "carol@example.com", "role": "user" }
+                  ]
+                }
+
+    post:
+      summary: Create a mock user
+      operationId: createUser
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "201":
+          description: User created
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 201}'
+        responses:
+          default:
+            statusCode: "201"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+            responseTemplates:
+              application/json: |
+                {
+                  "message": "User created successfully",
+                  "id": 42
+                }
+
+  /users/{userId}:
+    get:
+      summary: Get a mock user by ID
+      operationId: getUser
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A single user
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+            responseTemplates:
+              application/json: |
+                {
+                  "id": 1,
+                  "name": "Alice Smith",
+                  "email": "alice@example.com",
+                  "role": "admin"
+                }
+
+    delete:
+      summary: Delete a mock user
+      operationId: deleteUser
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: User deleted
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 204}'
+        responses:
+          default:
+            statusCode: "204"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+
+  /health:
+    get:
+      summary: Health check (no key required)
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: |
+                {
+                  "status": "healthy",
+                  "timestamp": "$context.requestTime",
+                  "version": "1.0.0"
+                }
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      name: x-api-key
+      in: header
+
+  schemas:
+    Empty:
+      title: Empty Schema
+      type: object
